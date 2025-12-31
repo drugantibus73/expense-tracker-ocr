@@ -18,7 +18,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ExpensesTable } from "@/components/expenses-table";
-import { Users, Receipt, TrendingUp, Clock } from "lucide-react";
+import { CategoriesManager } from "@/components/categories-manager";
+import { ExportDialog } from "@/components/export-dialog";
+import { Users, Receipt, TrendingUp, Clock, Tags } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface User {
   id: string;
@@ -37,7 +40,8 @@ interface Expense {
   amount: number;
   currency: string;
   date: string;
-  category: string | null;
+  category: { id: string; value: string; label: string; color: string | null } | null;
+  categoryId: string | null;
   description: string | null;
   receiptUrl: string | null;
   status: string;
@@ -134,12 +138,25 @@ export default function AdminPage() {
       <div>
         <h1 className="text-3xl font-bold">Pannello Admin</h1>
         <p className="text-muted-foreground">
-          Gestisci tutti gli utenti e le note spese
+          Gestisci utenti, spese e categorie
         </p>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <Tabs defaultValue="overview" className="space-y-6">
+        <TabsList>
+          <TabsTrigger value="overview">
+            <Receipt className="h-4 w-4 mr-2" />
+            Panoramica
+          </TabsTrigger>
+          <TabsTrigger value="categories">
+            <Tags className="h-4 w-4 mr-2" />
+            Categorie
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="space-y-8">
+          {/* Stats Cards */}
+          <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Utenti Totali</CardTitle>
@@ -239,19 +256,22 @@ export default function AdminPage() {
                   : "Note spese dell'utente selezionato"}
               </CardDescription>
             </div>
-            <Select value={selectedUser} onValueChange={setSelectedUser}>
-              <SelectTrigger className="w-[250px]">
-                <SelectValue placeholder="Filtra per utente" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tutti gli utenti</SelectItem>
-                {users.map((user) => (
-                  <SelectItem key={user.id} value={user.id}>
-                    {user.name || user.email}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Select value={selectedUser} onValueChange={setSelectedUser}>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue placeholder="Filtra per utente" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tutti gli utenti</SelectItem>
+                  {users.map((user) => (
+                    <SelectItem key={user.id} value={user.id}>
+                      {user.name || user.email}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <ExportDialog isAdmin users={users} />
+            </div>
           </div>
         </CardHeader>
         <CardContent>
@@ -268,6 +288,12 @@ export default function AdminPage() {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
+
+        <TabsContent value="categories">
+          <CategoriesManager />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

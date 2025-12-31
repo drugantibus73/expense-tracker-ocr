@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,14 +35,12 @@ interface ExtractedData {
   }>;
 }
 
-const CATEGORIES = [
-  { value: "cibo", label: "Cibo & Bevande" },
-  { value: "trasporti", label: "Trasporti" },
-  { value: "alloggio", label: "Alloggio" },
-  { value: "intrattenimento", label: "Intrattenimento" },
-  { value: "ufficio", label: "Materiale Ufficio" },
-  { value: "altro", label: "Altro" },
-];
+interface Category {
+  id: string;
+  value: string;
+  label: string;
+  color: string | null;
+}
 
 export function ReceiptUpload() {
   const [image, setImage] = useState<string | null>(null);
@@ -51,6 +49,22 @@ export function ReceiptUpload() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch("/api/categories");
+        if (res.ok) {
+          const data = await res.json();
+          setCategories(data);
+        }
+      } catch (err) {
+        console.error("Errore caricamento categorie:", err);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
@@ -285,9 +299,17 @@ export function ReceiptUpload() {
                     <SelectValue placeholder="Seleziona categoria" />
                   </SelectTrigger>
                   <SelectContent>
-                    {CATEGORIES.map((cat) => (
-                      <SelectItem key={cat.value} value={cat.value}>
-                        {cat.label}
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>
+                        <span className="flex items-center gap-2">
+                          {cat.color && (
+                            <span
+                              className="w-3 h-3 rounded-full"
+                              style={{ backgroundColor: cat.color }}
+                            />
+                          )}
+                          {cat.label}
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>

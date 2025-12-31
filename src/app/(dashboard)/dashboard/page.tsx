@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ExpensesTable } from "@/components/expenses-table";
+import { ExportDialog } from "@/components/export-dialog";
 import { Receipt, TrendingUp, Clock, CheckCircle } from "lucide-react";
 
 interface Expense {
@@ -11,7 +12,8 @@ interface Expense {
   amount: number;
   currency: string;
   date: string;
-  category: string | null;
+  category: { id: string; value: string; label: string; color: string | null } | null;
+  categoryId: string | null;
   description: string | null;
   receiptUrl: string | null;
   status: string;
@@ -116,7 +118,15 @@ export default function DashboardPage() {
       {/* Expenses Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Le tue spese</CardTitle>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <CardTitle>Le tue spese</CardTitle>
+              <CardDescription>
+                Visualizza e gestisci le tue note spese
+              </CardDescription>
+            </div>
+            <ExportDialog />
+          </div>
         </CardHeader>
         <CardContent>
           {loading ? (

@@ -25,6 +25,7 @@ export async function GET(req: Request) {
             email: true,
           },
         },
+        category: true,
       },
       orderBy: { createdAt: "desc" },
     });
@@ -34,6 +35,9 @@ export async function GET(req: Request) {
   // Utente normale vede solo le proprie spese
   const expenses = await db.expense.findMany({
     where: { userId: session.user.id },
+    include: {
+      category: true,
+    },
     orderBy: { createdAt: "desc" },
   });
 
@@ -57,11 +61,14 @@ export async function POST(req: Request) {
         amount: data.amount,
         currency: data.currency || "EUR",
         date: new Date(data.date),
-        category: data.category,
+        categoryId: data.category || null,
         description: data.description,
         receiptUrl: data.receiptUrl,
         rawOcrData: data.rawOcrData ? JSON.stringify(data.rawOcrData) : null,
         status: "pending",
+      },
+      include: {
+        category: true,
       },
     });
 

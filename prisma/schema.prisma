@@ -61,23 +61,37 @@ model VerificationToken {
   @@id([identifier, token])
 }
 
+model Category {
+  id        String    @id @default(cuid())
+  value     String    @unique // Valore tecnico (es. "cibo")
+  label     String    // Etichetta visualizzata (es. "Cibo & Bevande")
+  color     String?   // Colore opzionale per UI (es. "#FF5733")
+  icon      String?   // Icona opzionale (es. "utensils")
+  order     Int       @default(0) // Ordine di visualizzazione
+  isActive  Boolean   @default(true) // Per disattivare senza eliminare
+  expenses  Expense[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
 model Expense {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  merchant    String   // Nome negozio/commerciante
-  amount      Float    // Importo totale
-  currency    String   @default("EUR")
-  date        DateTime // Data dello scontrino
-  category    String?  // Categoria spesa (cibo, trasporti, etc.)
-  description String?  // Descrizione aggiuntiva
+  merchant    String    // Nome negozio/commerciante
+  amount      Float     // Importo totale
+  currency    String    @default("EUR")
+  date        DateTime  // Data dello scontrino
+  categoryId  String?   // Riferimento alla categoria
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  description String?   // Descrizione aggiuntiva
 
-  receiptUrl  String?  // URL dell'immagine scontrino caricata
-  rawOcrData  String?  // Dati grezzi estratti dall'OCR (JSON)
+  receiptUrl  String?   // URL dell'immagine scontrino caricata
+  rawOcrData  String?   // Dati grezzi estratti dall'OCR (JSON)
 
-  status      String   @default("pending") // pending, approved, rejected
+  status      String    @default("pending") // pending, approved, rejected
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }
